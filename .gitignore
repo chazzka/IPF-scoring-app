@@ -39,3 +39,8 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# local tournament data
+/data/*.sqlite
+/data/*.sqlite-shm
+/data/*.sqlite-wal

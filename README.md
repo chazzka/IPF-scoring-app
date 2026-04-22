@@ -1,36 +1,53 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# BenchPress Live Scoring
 
-## Getting Started
+Lokální web aplikace pro live řízení benchpress turnaje.
 
-First, run the development server:
+## Funkce
+
+- 2 routy:
+	- `/` = ovládání závodu (vkládání závodníků, výsledky pokusů, změny vah)
+	- `/board` = veřejná tabule (aktuální pořadí + matice potřebné váhy na překonání soupeře)
+- Lokální databáze v souboru SQLite: `data/tournament.sqlite`
+- Volba režimu hodnocení:
+	- `WEIGHT` = jen zvednutá váha
+	- `IPF` = IPF GL body (bench press koeficient)
+- Export výsledků do CSV přes tlačítko v administraci
+- Kontrola nakládání osy: povolené váhy pouze po 2.5 kg
+- Implementovaná pravidla změn pokusů:
+	- 1. pokus: 1 změna do uzamčení 1. pokusů
+	- 2. pokus: nahlášení do 60 s po pokusu, pak fixní
+	- 3. pokus: nahlášení do 60 s po pokusu + 1 změna do Top 3 lock
+
+## IPF GL výpočet
+
+Aplikace používá GoodLift/IPF GL styl lineárního přepočtu:
+
+- `score = lift * (100 / (A - B * exp(-C * bodyweight)))`
+- Koeficienty jsou pro bench press (M/F) zabudované v `src/lib/scoring.ts`.
+- Potřebná váha v matici se zaokrouhluje nahoru po 2.5 kg (reálně naložitelný pokus).
+
+## Spuštění
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Otevři:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- `http://localhost:3000` (ovládání)
+- `http://localhost:3000/board` (veřejná tabule)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Build kontrola
 
-## Learn More
+```bash
+npm run lint
+npm run build
+```
 
-To learn more about Next.js, take a look at the following resources:
+zavod:
+```
+npm run build
+npm start
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
